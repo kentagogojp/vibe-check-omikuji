@@ -12,6 +12,8 @@ const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
 const local = /^(localhost|127\.|\[::1\])/.test(location.host);
 const embedded = /claude/.test(location.hostname) || self !== top;  // 試遊用ページの中
 const live = location.protocol === "https:" && !local && !embedded;
+// 端末の共有画面を使うのはスマホとタブレットだけ(タッチ対応のWindowsでは、Xが選べない共有画面が出るため)
+const phone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const pageUrl = live ? location.origin + location.pathname : "";
 const counting = COUNTER && (live || new URLSearchParams(location.search).has("testcount"));
 
@@ -286,7 +288,7 @@ async function share() {
     if (!blob) { btn.disabled = true; blob = await makeImage(now); }
   } catch { } finally { btn.disabled = false; }
   if (my !== turn) return;
-  if (blob && matchMedia("(pointer:coarse)").matches && navigator.canShare) {
+  if (blob && phone && navigator.canShare) {
     const data = {files: [new File([blob], "omikuji.png", {type: "image/png"})], text: shareText() + (pageUrl ? "\n" + pageUrl : "")};
     try {
       if (navigator.canShare(data)) { await navigator.share(data); return; }
