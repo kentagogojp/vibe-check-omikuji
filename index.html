@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>直感おみくじ</title>
+<meta name="claude:search" content="何度でも引ける和風のジョークおみくじゲーム。ボタンを押すとみくじ筒が振られ、単語ひとつと一言コメントが書かれたおみくじが出る。結果は画像にして共有でき、枝に結ぶボタンもある。朱色の空、初日の出、鳥居、雪の背景。別名: おみくじガチャ、omikuji、fortune slip。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="1年の運勢を見てみましょう(※結果は個人の感想です)">
+<meta name="theme-color" content="#d63a22">
+<meta property="og:title" content="直感おみくじ">
+<meta property="og:description" content="1年の運勢を見てみましょう(※結果は個人の感想です)">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://kentagogojp.github.io/omikuji/ogp.png">
+<meta property="og:url" content="https://kentagogojp.github.io/omikuji/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23d63a22'/%3E%3Cpath d='M8 14q24 8 48 0v8H8zM14 28h36v5H14zM18 20h6v36h-6zM40 20h6v36h-6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Yuji+Syuku&display=swap">
+<style>
+:root{--red:#d63a22;--deep:#a92516;--ink:#2a1210;--snow:#fff;--sun:#ffe9dc;--gold:#e2b34a;
+  --brush:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif;--text:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--red);color:var(--ink);font:500 17px/1.7 var(--text);overflow-x:clip}
+[hidden]{display:none!important}
+.world{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#c92f1b,#e2492d 62%)}
+.sun{position:absolute;left:50%;bottom:calc(var(--ground) - 40px);width:min(94vw,49vh,500px);aspect-ratio:1;translate:-50% 0;border-radius:50%;background:var(--sun)}
+.world{--ground:33%}
+.hills{position:absolute;left:0;width:100%;height:22%;bottom:calc(var(--ground) - 2%)}
+.torii{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--ground) - 14px);width:min(86vw,45vh,440px)}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--ground);background:var(--snow)}
+.ground::before{content:"";position:absolute;left:-10%;right:-10%;top:-26px;height:60px;border-radius:50%;background:var(--snow)}
+.flake{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,105vh)}}
+main{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:max(20px,3vh) 16px 14px}
+section{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;outline:0}
+h1{margin:0;font:400 min(clamp(62px,11.5vh,96px),19vw)/1.1 var(--brush);color:#fff;white-space:nowrap}
+h1 span{display:block}
+h1 .sub{font-size:.56em;line-height:1;color:#ffd766;margin-left:-.1em;transform:rotate(-5deg);transform-origin:0 100%}
+.tube{flex:1;display:flex;align-items:flex-end;justify-content:center;min-height:230px;padding-bottom:10px}
+.tube svg{height:min(36vh,300px);overflow:visible;transform-origin:50% 60%}
+#stick{transition:transform .35s cubic-bezier(.3,1.6,.6,1)}
+.shake .tube svg{animation:shake .42s ease-in-out 3}
+.out #stick{transform:translateY(-62px)}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:translateY(-14px) rotate(-13deg)}75%{transform:translateY(-14px) rotate(13deg)}}
+.lead{margin:0 0 12px;text-align:center;font-weight:700;font-size:18px;line-height:1.5}
+.lead small{display:block;font-weight:500;font-size:14px}
+button,.btn{font:700 17px/1.2 var(--text);min-height:50px;padding:10px 20px;border-radius:6px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+@media(hover:hover){button:hover,.btn:hover{background:var(--sun)}.main:hover{background:#4a2420}}
+.main{background:var(--ink);color:#fff}
+#draw{font-size:22px;min-height:62px;width:min(100%,320px)}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.place{position:relative;width:min(100%,340px);height:clamp(370px,54vh,460px);margin:auto 0;perspective:1100px}
+.slip{height:100%;background:#fffdf9;padding:12px;box-shadow:0 10px 0 -4px #7d180c40,0 18px 30px #5a0f0655}
+.open .slip{animation:unfold .5s ease-out}
+@keyframes unfold{from{clip-path:inset(0 0 100% 0);transform:translateY(-14px)}to{clip-path:inset(0)}}
+.frame{height:100%;width:100%;border:2px solid var(--red);outline:1px solid var(--red);outline-offset:-7px;padding:20px 18px;writing-mode:vertical-rl;display:flex;flex-direction:column;justify-content:space-between}
+.no{margin:0;font-size:15px;line-height:1.4;color:var(--deep);display:flex;justify-content:space-between}
+h2{margin:0;font:400 80px/1.1 var(--brush);text-align:center;white-space:nowrap;outline:0}
+.say{margin:0;font-size:17px;line-height:1.7}
+.count{margin:12px 0 4px;font-size:15px;text-align:center}
+.count b{font-size:20px;color:var(--deep)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,400px);margin-top:4px}
+.acts .main,#back{grid-column:1/-1}
+#back{border-color:transparent;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding-block:6px}
+.tied{position:absolute;inset:0;margin:0;display:grid;place-items:start center;color:#fff;font:400 42px/1.2 var(--brush);pointer-events:none}
+.tied:not(:empty){animation:appear .5s}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}}
+.gone .slip{visibility:hidden}
+.fold{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.piece{position:absolute;top:0;height:100%;transform-style:preserve-3d}
+.face{position:absolute;inset:0;overflow:hidden;background:#fffdf9;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.face>.slip{position:absolute;top:0;visibility:visible;box-shadow:none;animation:none!important}
+.plain{background:linear-gradient(90deg,#f3e6da,#fffdf9 35%,#fffdf9 70%,#eadaca);box-shadow:inset 0 0 0 1px #d9c5b3}
+.rear{transform:rotateY(180deg)}
+.knot{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.knot polygon{stroke:#a98f7b;stroke-width:1.3;stroke-linejoin:round}
+footer{font-size:13px;line-height:1.5;text-align:center;margin-top:8px}
+dialog{border:0;padding:20px;width:min(calc(100% - 24px),520px);background:#fff;color:var(--ink);max-height:94vh;overflow:auto}
+dialog::backdrop{background:#2a1210b3}
+dialog h3{margin:0 0 10px;font:400 26px/1.2 var(--brush)}
+dialog img{display:block;width:min(100%,52vh);margin:auto;aspect-ratio:16/9;background:var(--sun)}
+dialog p{margin:10px 0;font-size:15px}
+.col{display:grid;grid-template-columns:1fr 1fr;gap:10px}.col>.main,.col>p,#close{grid-column:1/-1}#x:has(+[hidden]){grid-column:1/-1}
+#msg{min-height:26px;color:var(--deep);font-weight:700;margin:0}
+@media(max-height:700px){.tube{min-height:190px}.place{height:350px}main{padding-top:14px}}
+@media(prefers-reduced-motion:reduce){*,.flake{animation:none!important;transition:none!important}.flake{display:none}}
+</style>
+</head>
+<body>
+<div class="world" aria-hidden="true">
+  <div class="sun"></div>
+  <svg class="hills" viewBox="0 0 1000 200" preserveAspectRatio="none">
+    <path d="M0 120Q110 20 230 90T430 200H0zM1000 90Q880 10 770 100T560 200H1000z" fill="#b92a19"/>
+    <path d="M0 160Q130 90 260 150T420 200H0zM1000 150Q870 80 730 150T600 200H1000z" fill="#8f1d10"/>
+  </svg>
+  <svg class="torii" viewBox="0 0 460 400">
+    <path d="M96 84h36l-8 316H84zM328 84h36l12 316h-40z" fill="#c22f1b"/>
+    <path d="M120 84h12l-8 316h-12zM352 84h12l12 316h-12z" fill="#951f11"/>
+    <path d="M40 132h380v26H40z" fill="#c22f1b"/><path d="M40 150h380v8H40z" fill="#951f11"/>
+    <path d="M214 70h32v66h-32z" fill="#2a1210"/><path d="M219 75h22v56h-22z" fill="#e2b34a"/>
+    <path d="M22 44Q230 84 438 44l-8 40Q230 112 30 84z" fill="#c22f1b"/>
+    <path d="M6 18Q230 66 454 18l-10 30Q230 92 16 48z" fill="#2a1210"/>
+    <path d="M6 18Q230 66 454 18l-3 9Q230 73 9 27z" fill="#fff"/>
+    <path d="M78 372h52v28H76zM330 372h52l2 28h-54z" fill="#2a1210"/>
+  </svg>
+  <div class="ground"></div>
+  <div id="snow"></div>
+</div>
+
+<main>
+  <section id="home">
+    <h1 id="title"></h1>
+    <div class="tube"><svg viewBox="0 0 170 300" role="img" aria-label="みくじ筒">
+      <clipPath id="hole"><path d="M60-120h50V66H98a13 5 0 0 1-26 0H60z"/></clipPath>
+      <ellipse cx="85" cy="286" rx="78" ry="12" fill="#2a121030"/>
+      <path d="M20 66 50 48h70l30 18v202l-30 18H50l-30-18z" fill="#3a1714"/>
+      <path d="M50 84h70v202H50z" fill="#4c201b"/><path d="M120 84l30-18v202l-30 18z" fill="#200c0a"/>
+      <path d="M20 66 50 48h70l30 18-30 18H50z" fill="#6a322a"/><ellipse cx="85" cy="66" rx="13" ry="5" fill="#160706"/>
+      <g clip-path="url(#hole)"><g id="stick"><path d="M78 20h14v120H78z" fill="#f3d9a4"/><path d="M87 20h5v120h-5z" fill="#d9b26c"/><path d="M78 20h14v16H78z" fill="#d63a22"/></g></g>
+      <path d="M20 82l30 18h70l30-18v12l-30 18H50L20 94zM20 240l30 18h70l30-18v12l-30 18H50l-30-18z" fill="#e2b34a"/>
+      <path d="M120 100l30-18v12l-30 18zM120 258l30-18v12l-30 18z" fill="#a87a22"/>
+      <path d="M62 122h46v126H62z" fill="#fffdf9"/>
+      <text x="85" y="150" text-anchor="middle" font-family="Yuji Syuku,serif" font-size="27" fill="#2a1210"><tspan x="85">お</tspan><tspan x="85" dy="29">み</tspan><tspan x="85" dy="29">く</tspan><tspan x="85" dy="29">じ</tspan></text>
+    </svg></div>
+    <p class="lead">1年の運勢を見てみましょう<small>(※結果は個人の感想です)</small></p>
+    <button id="draw" class="main">おみくじを引く</button>
+  </section>
+
+  <section id="result" hidden>
+    <div class="place"><article class="slip"><div class="frame">
+      <p class="no"><span id="no"></span><span id="brand"></span></p>
+      <h2 id="word" tabindex="-1"></h2>
+      <p id="say" class="say"></p>
+    </div></article>
+      <p class="tied" id="tied" role="status"></p>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="acts">
+      <button id="share" class="main">画像でXに共有</button>
+      <button id="again">もう一度引く</button>
+      <button id="tie">枝に結ぶ</button>
+      <button id="back">開始画面に戻る</button>
+    </div>
+  </section>
+  <footer id="foot"></footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <h3 id="dt">画像でXに共有</h3>
+  <img id="pic" alt="おみくじの結果の画像">
+  <p>画像をコピーしてから、Xの投稿画面に貼り付けてください。画像は長押しや右クリックでも保存できます。</p>
+  <div class="col">
+    <button id="copy" class="main">画像をコピー</button>
+    <a id="x" class="btn" target="_blank" rel="noopener">Xを開く</a>
+    <a id="save" class="btn" download="omikuji.png">画像を保存</a>
+    <p id="msg" role="status"></p>
+    <button id="close">閉じる</button>
+  </div>
+</dialog>
+
+<script src="results.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
