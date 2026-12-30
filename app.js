@@ -212,27 +212,37 @@ async function knot(fold, x, w, alive) {
 }
 
 // ───────── 共有用の画像(1200×675) ─────────
+// 英数字の単語は横倒しにまとめて、ほかは1文字ずつ縦に並べる
+const units = text => text.match(/[A-Za-z0-9]+ ?|./gu) || [];
+const isWord = u => /^[A-Za-z0-9]/.test(u);
+const emOf = (g, u, size) => isWord(u) ? g.measureText(u).width / size : 1;
 function vertical(g, text, x, y, size, step = size * 1.05) {
   g.textAlign = "center"; g.textBaseline = "middle";
-  [...text].forEach((ch, i) => {
-    const cy = y + step * i + size / 2;
-    g.save(); g.translate(x, cy);
-    if ("ー〜…「」()『』".includes(ch)) g.rotate(Math.PI / 2);
+  let top = y;
+  for (const ch of units(text)) {
+    const em = emOf(g, ch, size);
+    g.save(); g.translate(x, top + (isWord(ch) ? em * step / 2 : size / 2));
+    if (isWord(ch) || "ー〜…「」（）()『』".includes(ch)) g.rotate(Math.PI / 2);
     else if ("、。".includes(ch)) g.translate(size * .6, -size * .6);
     else if ("ぁぃぅぇぉっゃゅょァィゥェォッャュョ".includes(ch)) g.translate(size * .1, -size * .1);
     if (ch === "ー") g.scale(1, -1);
     g.fillText(ch, 0, 0);
     g.restore();
-  });
-}
-function columns(text, max) {
-  const out = [""];
-  for (const ch of text) {
-    const last = out[out.length - 1];
-    if ([...last].length >= max && !"、。」)？！…ょゃゅっー".includes(ch)) out.push(ch);
-    else out[out.length - 1] += ch;
+    top += em * step;
   }
-  return out;
+}
+function columns(g, text, size, max) {
+  const out = [[]];
+  let used = 0;
+  for (const u of units(text)) {
+    const em = emOf(g, u, size), last = out[out.length - 1];
+    if (used + em > max + .01 && !"、。」）)？！…ょゃゅっー".includes(u)) {
+      const open = "（「(".includes(last[last.length - 1]) ? [last.pop()] : [];   // 始めかっこを行末に残さない
+      out.push([...open, u]);
+      used = open.length + em;
+    } else { last.push(u); used += em; }
+  }
+  return out.map(c => c.join(""));
 }
 async function makeImage([id, word, say]) {
   const no = `第${kanji(id)}番`;
@@ -261,7 +271,7 @@ async function makeImage([id, word, say]) {
   g.fillStyle = "#2a1210"; g.font = `${size}px ${brush}`;
   vertical(g, word, 880, 331 - tall / 2, size);
   g.font = `500 35px ${body}`;
-  const cols = columns(say, 11);
+  const cols = columns(g, say, 35, 11);
   const gap = 56, mid = 575 + (cols.length - 1) * gap / 2;
   cols.forEach((t, i) => vertical(g, t, mid - i * gap, 104, 35, 37.5));
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(), "image/png"));
