@@ -14,7 +14,8 @@ const embedded = /claude/.test(location.hostname) || self !== top;  // 試遊用
 const live = location.protocol === "https:" && !local && !embedded;
 // 端末の共有画面を使うのはスマホとタブレットだけ(タッチ対応のWindowsでは、Xが選べない共有画面が出るため)
 const phone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-const pageUrl = live ? location.origin + location.pathname : "";
+// 末尾の ?v=2 は、Xが覚えている古いカード情報を使わせないための印。カードの画像や説明を変えたら数字を増やす
+const pageUrl = live ? location.origin + location.pathname + "?v=2" : "";
 const counting = COUNTER && (live || new URLSearchParams(location.search).has("testcount"));
 
 document.title = name;
