@@ -11,8 +11,8 @@
 <meta property="og:description" content="1年の運勢を見てみましょう（お気に入りのくじを見つけてね！）">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image" content="https://kentagogojp.github.io/omikuji/ogp.png">
-<meta property="og:url" content="https://kentagogojp.github.io/omikuji/">
+<meta property="og:image" content="https://kentagogojp.github.io/vibe-check-omikuji/ogp.png">
+<meta property="og:url" content="https://kentagogojp.github.io/vibe-check-omikuji/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23d63a22'/%3E%3Cpath d='M8 14q24 8 48 0v8H8zM14 28h36v5H14zM18 20h6v36h-6zM40 20h6v36h-6z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,7 +87,16 @@ dialog p{margin:10px 0;font-size:15px}
 .col{display:grid;grid-template-columns:1fr 1fr;gap:10px}.col>.main,.col>p,#close{grid-column:1/-1}#x:has(+[hidden]){grid-column:1/-1}
 #msg{min-height:26px;color:var(--deep);font-weight:700;margin:0}
 @media(max-height:700px){.tube{min-height:190px}.place{height:350px}main{padding-top:14px}}
-@media(prefers-reduced-motion:reduce){*,.flake{animation:none!important;transition:none!important}.flake{display:none}}
+/* 端末が「動きを減らす」設定のとき: 大きな揺れや折りたたみはやめて、控えめな動きだけ残す */
+@media(prefers-reduced-motion:reduce){
+.flake{display:none}
+.shake .tube svg{animation:sway .9s ease-in-out}
+#stick{transition:transform .7s ease-out}
+.open .slip,.tied:not(:empty){animation:fade .5s ease-out}
+.fading .slip{opacity:0;transition:opacity .45s}
+}
+@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes fade{from{opacity:0}}
 </style>
 </head>
 <body>

@@ -8,7 +8,7 @@ const COUNTER_SPACE = "chokkan-omikuji-2027";      // 集計の名前。変え�
 const $ = id => document.getElementById(id);
 const name = TITLE.join("");
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
+const wait = ms => new Promise(r => setTimeout(r, ms));
 const local = /^(localhost|127\.|\[::1\])/.test(location.host);
 const embedded = /claude/.test(location.hostname) || self !== top;  // 試遊用ページの中
 const live = location.protocol === "https:" && !local && !embedded;
@@ -50,9 +50,9 @@ async function draw() {
   $("home").hidden = false;
   scrollTo(0, 0);
   $("home").className = "shake";
-  await wait(1260);
+  await wait(calm ? 900 : 1260);
   $("home").className = "out";
-  await wait(650);
+  await wait(calm ? 850 : 650);
   show(pick());
   $("home").className = "";
   $("draw").disabled = false;
@@ -105,14 +105,17 @@ function home() {
 const place = document.querySelector(".place");
 function untie() {
   place.querySelector(".fold")?.remove();
-  place.classList.remove("gone");
+  place.classList.remove("gone", "fading");
   $("tied").textContent = "";
   $("tie").disabled = false;
 }
 async function tie() {
   const my = turn;
   $("tie").disabled = true;
-  if (!calm) try { await foldAndFly(() => my === turn); } catch { }
+  if (calm) {
+    place.classList.add("fading");
+    await wait(450);
+  } else try { await foldAndFly(() => my === turn); } catch { }
   if (my !== turn) return;      // 途中で別のボタンが押された
   place.querySelector(".fold")?.remove();
   place.classList.add("gone");
